@@ -1,0 +1,12 @@
+{
+  "name": "example-custom-build",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build:app": "tsc && npx webpack --mode production",
+    "deploy": "remotly deploy --app custom-app"
+  },
+  "devDependencies": {
+    "@deorta-dev/remotly": "^0.1.0"
+  }
+}

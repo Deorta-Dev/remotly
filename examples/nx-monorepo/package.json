@@ -1,0 +1,16 @@
+{
+  "name": "example-nx-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "deploy": "remotly deploy",
+    "deploy:api": "remotly deploy --app public-api",
+    "deploy:all": "remotly deploy --parallel"
+  },
+  "devDependencies": {
+    "@deorta-dev/remotly": "^0.1.0",
+    "@deorta-dev/remotly-plugin-nx": "^0.1.0",
+    "@deorta-dev/remotly-plugin-systemd": "^0.1.0",
+    "@deorta-dev/remotly-plugin-ssh": "^0.1.0"
+  }
+}

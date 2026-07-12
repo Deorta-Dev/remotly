@@ -1,0 +1,12 @@
+{
+  "name": "example-single-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "deploy": "remotly deploy --app my-app",
+    "deploy:dry": "remotly deploy --app my-app --dry-run"
+  },
+  "devDependencies": {
+    "@deorta-dev/remotly": "^0.1.0"
+  }
+}

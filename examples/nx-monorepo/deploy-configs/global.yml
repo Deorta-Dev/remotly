@@ -1,0 +1,40 @@
+global:
+  transport:
+    type: ssh
+    host: "your-server.com"
+    port: 22
+    username: "deploy"
+    privateKeyPath: "~/.ssh/production.pem"
+
+  nodeVersion: "20"
+  servicePrefix: "thott"
+  installPath: "/opt/services/{appName}"
+
+  build:
+    enabled: true
+    target: "build"
+    configuration: "production"
+
+  packageJsonSource: "root"
+  npmInstallArgs: ["--omit=dev"]
+  restartIfRunning: true
+
+  env:
+    NODE_ENV: "production"
+
+  plugins:
+    - "@deorta-dev/remotly-plugin-nx"
+    - "@deorta-dev/remotly-plugin-systemd"
+    - "@deorta-dev/remotly-plugin-ssh"
+
+apps:
+  public-api:
+    installPath: "/opt/services/public-api"
+    env:
+      PORT: "3000"
+
+  background-process:
+    build:
+      enabled: true
+    env:
+      PORT: "3001"

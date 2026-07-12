@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+.env
+.env.local
+.remotly-config/*.yml
+!.remotly-config/global.example.yml
+.DS_Store
+*.log
