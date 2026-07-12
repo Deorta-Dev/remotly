@@ -1,6 +1,6 @@
 {
   "name": "@deorta-dev/remotly",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Remote Deploy Toolkit — deploy Node apps via SSH",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -19,10 +19,11 @@
     }
   },
   "bin": {
-    "remotly": "./dist/cli/index.js"
+    "remotly": "dist/cli/index.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "scripts"
   ],
   "scripts": {
     "build": "tsup",

@@ -14,7 +14,7 @@ npx @deorta-dev/remotly deploy
 ```bash
 # 1. Create configuration
 remotly init
-
+ini
 # 2. Edit .remotly-config/global.yml with your server details
 
 # 3. Deploy
