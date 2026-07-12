@@ -1,0 +1,25 @@
+global:
+  transport:
+    type: ssh
+    host: "your-server.com"
+    port: 22
+    username: "deploy"
+    privateKeyPath: "~/.ssh/id_rsa"
+
+  nodeVersion: "20"
+  installPath: "/opt/services/my-app"
+
+  build:
+    enabled: true
+    target: "build"
+    configuration: "production"
+
+  packageJsonSource: "app"
+  npmInstallArgs: ["--omit=dev"]
+  restartIfRunning: true
+
+  env:
+    NODE_ENV: "production"
+    PORT: "3000"
+
+apps: {}

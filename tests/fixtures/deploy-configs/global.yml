@@ -1,0 +1,33 @@
+global:
+  transport:
+    type: ssh
+    host: "localhost"
+    port: 22
+    username: "test"
+    privateKeyPath: "~/.ssh/test_key"
+
+  nodeVersion: "20"
+  servicePrefix: "test"
+  installPath: "/opt/services/{appName}"
+
+  build:
+    enabled: true
+    target: "build"
+    configuration: "production"
+
+  packageJsonSource: "root"
+  npmInstallArgs: ["--omit=dev"]
+  restartIfRunning: true
+
+  env:
+    NODE_ENV: "test"
+
+apps:
+  api:
+    installPath: "/opt/services/api"
+    env:
+      PORT: "3000"
+
+  worker:
+    env:
+      PORT: "3001"
