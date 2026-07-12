@@ -13,6 +13,7 @@ export {
   resolveEnvVars,
   initGlobalConfig,
   initAppConfig,
+  ensureGitignore,
   setConfigProvider,
   getConfigProvider,
   yamlConfigProvider,

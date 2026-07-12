@@ -3,6 +3,40 @@ import * as fs from 'node:fs';
 
 import { writeFile, dirExists } from '@/utils/file';
 
+export const ensureGitignore = (): void => {
+  const LINE_TO_ADD = '\n# remotly deploy config\n.remotly-config/\n';
+
+  const findProjectRoot = (): string => {
+    let dir = process.cwd();
+    for (let i = 0; i < 10; i++) {
+      if (fs.existsSync(path.join(dir, 'package.json'))) {
+        return dir;
+      }
+      const parent = path.dirname(dir);
+      if (parent === dir) break;
+      dir = parent;
+    }
+    return process.cwd();
+  };
+
+  try {
+    const projectRoot = findProjectRoot();
+    const gitignorePath = path.join(projectRoot, '.gitignore');
+
+    if (!fs.existsSync(gitignorePath)) {
+      fs.writeFileSync(gitignorePath, LINE_TO_ADD.trimStart());
+      return;
+    }
+
+    const content = fs.readFileSync(gitignorePath, 'utf-8');
+    if (!content.includes('.remotly-config/')) {
+      fs.appendFileSync(gitignorePath, LINE_TO_ADD);
+    }
+  } catch {
+    // Silently fail — never block init
+  }
+};
+
 const STARTER_GLOBAL = `# Remotly Global Configuration
 global:
   # ── Server Connection ──
@@ -103,6 +137,7 @@ export const initGlobalConfig = (configDir: string): void => {
 
   const filePath = path.join(configDir, 'global.yml');
   writeFile(filePath, STARTER_GLOBAL);
+  ensureGitignore();
 };
 
 export const initAppConfig = (appName: string, configDir: string): void => {
@@ -113,4 +148,5 @@ export const initAppConfig = (appName: string, configDir: string): void => {
   const filePath = path.join(configDir, `${appName}.yml`);
   const content = STARTER_APP.replace(/{appName}/g, appName);
   writeFile(filePath, content);
+  ensureGitignore();
 };

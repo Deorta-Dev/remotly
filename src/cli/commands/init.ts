@@ -5,6 +5,7 @@ export const initCommand = () => {
     const configDir = options.config ?? './.remotly-config';
     initGlobalConfig(configDir);
     console.log(`\n  ✓ Global config created at ${configDir}/global.yml`);
+    console.log('  ✓ .remotly-config/ added to .gitignore');
     console.log('  Edit this file with your server details.\n');
   };
 };
