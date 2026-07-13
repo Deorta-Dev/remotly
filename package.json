@@ -1,6 +1,6 @@
 {
   "name": "@deorta-dev/remotly",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Remote Deploy Toolkit — deploy Node apps via SSH",
   "type": "module",
   "main": "./dist/index.cjs",
