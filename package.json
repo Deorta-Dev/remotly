@@ -19,7 +19,7 @@
     }
   },
   "bin": {
-    "remotly": "dist/cli/index.js"
+    "remotly": "dist/cli/index.cjs"
   },
   "files": [
     "dist"
@@ -74,6 +74,7 @@
     "prettier": "^3.0.0",
     "tsup": "^8.0.0",
     "typescript": "^5.6.0",
+    "typescript-eslint": "^8.63.0",
     "vitest": "^2.0.0"
   },
   "lint-staged": {

@@ -8,3 +8,5 @@ coverage/
 !.remotly-config/global.example.yml
 .DS_Store
 *.log
+*.tgz
+.idea/

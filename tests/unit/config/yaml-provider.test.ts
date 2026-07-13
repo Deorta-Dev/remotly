@@ -12,7 +12,7 @@ describe('yamlConfigProvider', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'remotly-test-'));
     const provider = yamlConfigProvider();
     const result = await firstValueFrom(provider.load(tmpDir));
-    expect(result).toEqual({});
+    expect(result).toEqual({ global: {}, apps: {} });
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
