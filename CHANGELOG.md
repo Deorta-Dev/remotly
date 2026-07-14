@@ -1,5 +1,12 @@
 # @deorta-dev/remotly
 
+## 2.0.0
+
+### Major Changes
+
+- test: update YAML provider test to reflect new default config structure
+- test: update YAML provider test to reflect new default config structure
+
 ## 1.0.0
 
 ### Major Changes
