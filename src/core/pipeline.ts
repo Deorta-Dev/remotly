@@ -1,6 +1,7 @@
 import { Observable, from, of, concat } from 'rxjs';
 import { mergeMap, map, catchError, tap, reduce, concatMap } from 'rxjs/operators';
 import * as path from 'node:path';
+import { exec as execLocal } from 'node:child_process';
 
 import type {
   DeployContext,
@@ -218,9 +219,8 @@ const runPreDeployCommands = (ctx: DeployContext): Observable<void> => {
       ctx.log('info', `Pre-deploy: ${cmd.description ?? resolved}`);
       const target = cmd.runOn ?? 'remote';
       if (target === 'local') {
-        const { exec } = require('node:child_process');
         return new Observable<void>((sub) => {
-          exec(resolved, (error: Error | null) => {
+          execLocal(resolved, (error: Error | null) => {
             if (error) {
               ctx.log('warn', `Pre-deploy local command failed: ${error.message}`);
             }
@@ -251,9 +251,8 @@ const runPostDeployCommands = (ctx: DeployContext): Observable<void> => {
       ctx.log('info', `Post-deploy: ${cmd.description ?? resolved}`);
       const target = cmd.runOn ?? 'remote';
       if (target === 'local') {
-        const { exec } = require('node:child_process');
         return new Observable<void>((sub) => {
-          exec(resolved, (error: Error | null) => {
+          execLocal(resolved, (error: Error | null) => {
             if (error) {
               ctx.log('warn', `Post-deploy local command failed: ${error.message}`);
             }

@@ -46,7 +46,7 @@ export const deployCommand = (registry: PluginRegistry) => {
       const scanned = await firstValueFrom(scanApps(process.cwd()));
       if (scanned.length === 0) {
         console.log('No applications found. Run "remotly init" first.');
-        process.exit(0);
+        return;
       }
       const selected = await selectApps(scanned);
       appsToDeploy.push(...selected);
@@ -54,13 +54,13 @@ export const deployCommand = (registry: PluginRegistry) => {
 
     if (appsToDeploy.length === 0) {
       console.log('No applications selected.');
-      process.exit(0);
+      return;
     }
 
     const confirmed = await confirmDeploy(appsToDeploy);
     if (!confirmed) {
       console.log('Deploy cancelled.');
-      process.exit(0);
+      return;
     }
 
     const parallel = options.parallel ?? (appsToDeploy.length > 1 ? await selectParallel() : false);
@@ -80,10 +80,5 @@ export const deployCommand = (registry: PluginRegistry) => {
     );
 
     printSummary(results);
-
-    const hasFailures = results.some((r: DeployResult) => !r.success);
-    if (hasFailures) {
-      process.exit(1);
-    }
   };
 };

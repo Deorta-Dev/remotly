@@ -39,7 +39,6 @@ export const rollbackCommand = () => {
       console.log(`\n  ✓ Rollback successful (${result.duration}ms)\n`);
     } else {
       console.error(`\n  ✗ Rollback failed: ${result.error}\n`);
-      process.exit(1);
     }
   };
 };

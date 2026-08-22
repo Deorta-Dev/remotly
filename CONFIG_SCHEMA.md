@@ -16,14 +16,15 @@ Complete reference of all YAML configuration parameters for `@deorta-dev/remotly
    - [packageJsonSource](#26-packagejsonsource)
    - [npmInstallArgs](#27-npminstallargs)
    - [restartIfRunning](#28-restartifrunning)
-   - [env](#29-env)
-    - [plugins](#210-plugins)
-    - [serviceManager](#211-servicemanager)
-    - [versioning](#212-versioning)
-    - [extraFiles](#213-extrafiles)
-    - [preDeploy](#214-predeploy)
-    - [systemDependencies](#215-systemdependencies)
-    - [postDeploy](#216-postdeploy)
+   - [user & group](#29-user--group)
+   - [env](#210-env)
+    - [plugins](#211-plugins)
+    - [serviceManager](#212-servicemanager)
+    - [versioning](#213-versioning)
+    - [extraFiles](#214-extrafiles)
+    - [preDeploy](#215-predeploy)
+    - [systemDependencies](#216-systemdependencies)
+    - [postDeploy](#217-postdeploy)
 3. [`apps` — Per-Application Overrides](#3-apps--per-application-overrides)
 4. [Per-App Config Files](#4-per-app-config-files)
 5. [Secrets & Placeholders](#5-secrets--placeholders)
@@ -84,8 +85,8 @@ global:
 | `privateKeyPath` | `string` | ❌ | — | Path to SSH private key (supports `~`) |
 | `password` | `string` | ❌ | — | SSH password (use keys in production) |
 | `passphrase` | `string` | ❌ | — | Passphrase for encrypted private key |
-| `readyTimeout` | `number` | ❌ | `10000` | Connection timeout in ms |
-| `keepaliveInterval` | `number` | ❌ | `10000` | Keepalive interval in ms |
+| `readyTimeout` | `number` | ❌ | `60000` | Connection timeout in ms |
+| `keepaliveInterval` | `number` | ❌ | `5000` | Keepalive interval in ms |
 
 **Notes:**
 - Always prefer SSH key authentication over passwords in production
@@ -240,7 +241,28 @@ global:
 
 ---
 
-### 2.9. `env`
+### 2.9. `user` & `group`
+
+The system user and group that will run the service (Systemd only).
+
+```yaml
+global:
+  user: "ubuntu"          # optional — default: "ubuntu"
+  group: "ubuntu"         # optional — default: "ubuntu"
+```
+
+| Field | Type | Required | Default | Description |
+|-------|------|----------|---------|-------------|
+| `user` | `string` | ❌ | `"ubuntu"` | Linux user for the service |
+| `group` | `string` | ❌ | `"ubuntu"` | Linux group for the service |
+
+**Notes:**
+- Used in the `User=` and `Group=` directives of the Systemd unit file.
+- Ensures the application doesn't run as root for better security.
+
+---
+
+### 2.10. `env`
 
 Environment variables for the application service.
 
@@ -592,7 +614,7 @@ env:
 
 ### Resolution chain
 
-Providers are tried in order; the first non-null response wins:
+Providers are tried in order; the first non-null response wins. **Note:** `.env` files are also automatically interpolated into the YAML file itself before parsing.
 
 | Order | Provider | Source |
 |-------|----------|--------|

@@ -1,10 +1,10 @@
 # @deorta-dev/remotly
 
-**Remote Deploy Toolkit** — Despliegue automatizado de aplicaciones Node.js / NestJS a servidores remotos vía SSH.
+**Remote Deploy Toolkit** — Automatización de despliegues para aplicaciones Node.js / NestJS en servidores remotos vía SSH con un dashboard moderno (TUI).
 
 ```bash
 npm install -g @deorta-dev/remotly
-npx @deorta-dev/remotly deploy
+remotly
 ```
 
 ---
@@ -12,16 +12,29 @@ npx @deorta-dev/remotly deploy
 ## Inicio rápido
 
 ```bash
-# 1. Crear configuración
+# 1. Abrir el dashboard interactivo
+remotly
+
+# O usar comandos directos:
+# 2. Crear configuración
 remotly init
 
-# 2. Editar .remotly-config/global.yml con los datos del servidor
+# 3. Editar .remotly-config/global.yml con los datos del servidor
 
-# 3. Desplegar
-remotly deploy                    # modo interactivo
-remotly deploy --app api          # headless
-remotly deploy --parallel         # múltiples apps en paralelo
+# 4. Desplegar
+remotly deploy --app api
 ```
+
+---
+
+## Características
+
+- 🚀 **Dashboard Interactivo**: Gestione todas sus aplicaciones desde una única interfaz en la terminal.
+- 📁 **Soporte Nativo .env**: Interpolación automática de `${VAR_NAME}` desde archivos `.env` en sus configuraciones YAML.
+- 📋 **Logs en Tiempo Real**: Visualice los logs de sus servicios remotos directamente en su consola.
+- 🔒 **Listo para Sudo**: Soporte integrado para operaciones de sistema privilegiadas (systemd/PM2).
+- 🔄 **Pipeline Secuencial**: Orden de ejecución garantizado para despliegues estables.
+- ⏪ **Sistema de Rollback**: Recuperación instantánea a versiones anteriores.
 
 ---
 
@@ -38,12 +51,13 @@ remotly deploy --parallel         # múltiples apps en paralelo
 
 | Comando | Descripción |
 |---------|-------------|
+| `remotly` | Abre el dashboard interactivo (TUI) |
 | `remotly deploy` | Desplegar aplicaciones en servidores remotos |
 | `remotly list` | Listar aplicaciones disponibles |
 | `remotly init` | Crear configuración global de deploy |
 | `remotly init-app <name>` | Crear configuración por aplicación |
 | `remotly status` | Ver estado de servicios desplegados |
-| `remotly logs <app>` | Obtener logs de un servicio desplegado |
+| `remotly logs <app>` | Obtener/seguir logs de un servicio desplegado |
 | `remotly versions <app>` | Listar versiones de despliegue disponibles |
 | `remotly rollback <app>` | Revertir a una versión anterior |
 
@@ -57,6 +71,14 @@ remotly deploy --parallel         # múltiples apps en paralelo
 | `--no-build` | Saltar paso de build | `false` |
 | `--dry-run` | Vista previa sin ejecutar | `false` |
 | `--env-file <path>` | Cargar archivo .env adicional | — |
+
+### Opciones de `logs`
+
+| Flag | Descripción | Por defecto |
+|------|-------------|-------------|
+| `-n, --lines <number>` | Número de líneas de log | `50` |
+| `-f, --follow` | Ver logs en tiempo real (streaming) | `false` |
+| `-c, --config <dir>` | Directorio de configuración | `./.remotly-config` |
 
 ### Códigos de salida
 

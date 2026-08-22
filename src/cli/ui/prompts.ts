@@ -2,8 +2,8 @@ import type { ScannedApp } from '@/core/types';
 
 export const selectApps = async (apps: ScannedApp[]): Promise<string[]> => {
   try {
-    const inquirer = require('inquirer');
-    const { selectedApps } = await inquirer.default.prompt([
+    const inquirer = (await import('inquirer')).default;
+    const { selectedApps } = await inquirer.prompt([
       {
         type: 'checkbox',
         name: 'selectedApps',
@@ -30,8 +30,8 @@ export const selectApps = async (apps: ScannedApp[]): Promise<string[]> => {
 
 export const confirmDeploy = async (appNames: string[]): Promise<boolean> => {
   try {
-    const inquirer = require('inquirer');
-    const { confirmed } = await inquirer.default.prompt([
+    const inquirer = (await import('inquirer')).default;
+    const { confirmed } = await inquirer.prompt([
       {
         type: 'confirm',
         name: 'confirmed',
@@ -48,8 +48,8 @@ export const confirmDeploy = async (appNames: string[]): Promise<boolean> => {
 
 export const selectParallel = async (): Promise<boolean> => {
   try {
-    const inquirer = require('inquirer');
-    const { parallel } = await inquirer.default.prompt([
+    const inquirer = (await import('inquirer')).default;
+    const { parallel } = await inquirer.prompt([
       {
         type: 'confirm',
         name: 'parallel',

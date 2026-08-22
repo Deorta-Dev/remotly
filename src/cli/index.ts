@@ -25,10 +25,11 @@ import { statusCommand } from './commands/status';
 import { logsCommand } from './commands/logs';
 import { rollbackCommand } from './commands/rollback';
 import { versionsCommand } from './commands/versions';
+import { dashboardCommand } from './commands/dashboard';
 
 const WELCOME_BANNER = `
   ╔══════════════════════════════════════════════════════════╗
-  ║            @deorta-dev/remotly v0.1.0                   ║
+  ║            @deorta-dev/remotly v2.1.0                   ║
   ║           Remote Deploy Toolkit — Deploy Node apps      ║
   ║                  via SSH with ease                       ║
   ╚══════════════════════════════════════════════════════════╝
@@ -103,7 +104,7 @@ const main = (): void => {
   program
     .name('remotly')
     .description('Remote Deploy Toolkit — deploy Node apps via SSH')
-    .version('0.1.0')
+    .version('2.1.0')
     .addHelpText('beforeAll', WELCOME_BANNER)
     .addHelpText('afterAll', `
   📖  Documentation:
@@ -173,9 +174,18 @@ const main = (): void => {
     .option('-c, --config <dir>', 'Config directory', './.remotly-config')
     .action(versionsCommand());
 
+  program
+    .command('dashboard')
+    .description('Open interactive dashboard')
+    .option('-c, --config <dir>', 'Config directory', './.remotly-config')
+    .action(dashboardCommand(registry));
+
   if (process.argv.length <= 2) {
-    console.log(GUIDE_TEXT);
-    process.exit(0);
+    dashboardCommand(registry)({}).catch(() => {
+      console.log(GUIDE_TEXT);
+      process.exit(0);
+    });
+    return;
   }
 
   program.parse(process.argv);

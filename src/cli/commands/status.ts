@@ -19,14 +19,12 @@ export const statusCommand = () => {
       configFile = await firstValueFrom(loadConfig(configDir));
     } catch {
       console.log('No configuration found. Run "remotly init" first.');
-      process.exit(0);
       return;
     }
 
     const apps = await firstValueFrom(scanApps(process.cwd(), { appName: options.app }));
     if (apps.length === 0) {
       console.log('No applications found.');
-      process.exit(0);
       return;
     }
 

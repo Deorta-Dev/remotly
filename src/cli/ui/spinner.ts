@@ -1,12 +1,12 @@
-import { Observable } from 'rxjs';
-import { tap, finalize } from 'rxjs/operators';
+import { Observable, from } from 'rxjs';
+import { tap, finalize, mergeMap } from 'rxjs/operators';
 
 export const createSpinner = (text: string) => {
   let oraInstance: any = null;
 
-  const start = () => {
+  const start = async () => {
     try {
-      const ora = require('ora');
+      const ora = (await import('ora')).default;
       oraInstance = ora({ text, spinner: 'dots' }).start();
     } catch {
       console.log(`${text}...`);
@@ -43,13 +43,16 @@ export const withSpinner = <T>(
   operation: Observable<T>,
 ): Observable<T> => {
   const spinner = createSpinner(text);
-  spinner.start();
 
-  return operation.pipe(
-    tap({
-      next: () => spinner.succeed(),
-      error: (err) => spinner.fail(String(err)),
-    }),
+  return from(spinner.start()).pipe(
+    mergeMap(() =>
+      operation.pipe(
+        tap({
+          next: () => spinner.succeed(),
+          error: (err) => spinner.fail(String(err)),
+        }),
+      ),
+    ),
     finalize(() => {
       /* ensure cleanup */
     }),

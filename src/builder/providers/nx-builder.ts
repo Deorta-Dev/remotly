@@ -1,4 +1,5 @@
 import * as path from 'node:path';
+import * as fs from 'node:fs';
 import * as childProcess from 'node:child_process';
 
 import { Observable } from 'rxjs';
@@ -11,7 +12,7 @@ import { resolvePm } from '@/utils/platform';
 const resolveNxBin = (cwd: string): string => {
   const localBin = path.join(cwd, 'node_modules', '.bin', 'nx');
   try {
-    if (require('fs').existsSync(localBin)) return localBin;
+    if (fs.existsSync(localBin)) return localBin;
   } catch {
     /* ignore */
   }

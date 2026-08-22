@@ -1,6 +1,6 @@
 {
   "name": "@deorta-dev/remotly",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Remote Deploy Toolkit — deploy Node apps via SSH",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -38,7 +38,7 @@
     "prepare": "husky",
     "release": "changeset publish"
   },
-  "peerDependencies": {
+  "dependencies": {
     "chalk": "^5.0.0",
     "commander": "^12.0.0",
     "inquirer": "^9.0.0",
@@ -47,17 +47,6 @@
     "ora": "^8.0.0",
     "p-limit": "^6.0.0",
     "rxjs": "^7.8.0"
-  },
-  "peerDependenciesMeta": {
-    "chalk": {
-      "optional": true
-    },
-    "inquirer": {
-      "optional": true
-    },
-    "ora": {
-      "optional": true
-    }
   },
   "devDependencies": {
     "@changesets/cli": "^2.27.0",

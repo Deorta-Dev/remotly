@@ -1,10 +1,10 @@
 # @deorta-dev/remotly
 
-**Remote Deploy Toolkit** — Automate deployment of Node.js / NestJS applications to remote servers via SSH.
+**Remote Deploy Toolkit** — Automate deployment of Node.js / NestJS applications to remote servers via SSH with a modern TUI dashboard.
 
 ```bash
 npm install -g @deorta-dev/remotly
-npx @deorta-dev/remotly deploy
+remotly
 ```
 
 ---
@@ -12,16 +12,29 @@ npx @deorta-dev/remotly deploy
 ## Quick Start
 
 ```bash
-# 1. Create configuration
-remotly init
-ini
-# 2. Edit .remotly-config/global.yml with your server details
+# 1. Open the interactive dashboard
+remotly
 
-# 3. Deploy
-remotly deploy                    # interactive
-remotly deploy --app api          # headless
-remotly deploy --parallel         # multiple apps in parallel
+# Or use direct commands:
+# 2. Create configuration
+remotly init
+
+# 3. Edit .remotly-config/global.yml with your server details
+
+# 4. Deploy
+remotly deploy --app api
 ```
+
+---
+
+## Features
+
+- 🚀 **Interactive Dashboard**: Manage all your apps from a single terminal interface.
+- 📁 **Native .env Support**: Automatic interpolation of `${VAR_NAME}` from `.env` files in YAML configs.
+- 📋 **Real-time Logs**: Stream logs from remote services directly to your console.
+- 🔒 **Sudo-ready**: Built-in support for privileged system operations (systemd/PM2).
+- 🔄 **Sequential Pipeline**: Guaranteed execution order for stable deployments.
+- ⏪ **Rollback System**: Instant recovery to previous versions.
 
 ---
 
@@ -38,12 +51,13 @@ remotly deploy --parallel         # multiple apps in parallel
 
 | Command | Description |
 |---------|-------------|
+| `remotly` | Open the interactive TUI dashboard |
 | `remotly deploy` | Deploy applications to remote servers |
 | `remotly list` | List available applications |
 | `remotly init` | Create global deploy configuration |
 | `remotly init-app <name>` | Create per-app configuration |
 | `remotly status` | Check status of deployed services |
-| `remotly logs <app>` | Fetch logs from a deployed service |
+| `remotly logs <app>` | Fetch/stream logs from a deployed service |
 | `remotly versions <app>` | List available deployment versions |
 | `remotly rollback <app>` | Rollback to a previous version |
 
@@ -53,6 +67,19 @@ remotly deploy --parallel         # multiple apps in parallel
 |------|-------------|---------|
 | `-a, --app <name>` | App to deploy (repeatable) | prompt |
 | `-c, --config <dir>` | Config directory | `./.remotly-config` |
+| `-p, --parallel` | Deploy in parallel | `false` |
+| `--no-build` | Skip build step | `false` |
+| `--dry-run` | Preview without executing | `false` |
+| `--env-file <path>` | Load additional .env file | — |
+
+### `logs` Options
+
+| Flag | Description | Default |
+|------|-------------|---------|
+| `-n, --lines <number>` | Number of log lines | `50` |
+| `-f, --follow` | Stream logs in real-time | `false` |
+| `-c, --config <dir>` | Config directory | `./.remotly-config` |
+
 | `-p, --parallel` | Deploy in parallel | `false` |
 | `--no-build` | Skip build step | `false` |
 | `--dry-run` | Preview without executing | `false` |

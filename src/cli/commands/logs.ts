@@ -23,7 +23,7 @@ export const logsCommand = () => {
     const apps = await firstValueFrom(scanApps(process.cwd(), { appName }));
     if (apps.length === 0) {
       console.log(`App '${appName}' not found.`);
-      process.exit(1);
+      return;
     }
 
     const app = apps[0]!;
@@ -46,24 +46,31 @@ export const logsCommand = () => {
       );
 
       if (follow) {
-        manager.streamLogs(transport, resolvedConfig.serviceName, lineCount).subscribe({
-          next: (chunk) => {
-            process.stdout.write(chunk);
-          },
-          error: (error) => {
-            console.error(`\nStream error: ${error.message}`);
-            process.exit(1);
-          },
-          complete: () => {
-            console.log('\nStream closed.');
-            process.exit(0);
-          },
-        });
+        return new Promise((resolve) => {
+          const subscription = manager.streamLogs(transport, resolvedConfig.serviceName, lineCount).subscribe({
+            next: (chunk) => {
+              process.stdout.write(chunk);
+            },
+            error: (error) => {
+              console.error(`\nStream error: ${error.message}`);
+              resolve();
+            },
+            complete: () => {
+              console.log('\nStream closed.');
+              resolve();
+            },
+          });
 
-        // Handle Ctrl+C
-        process.on('SIGINT', async () => {
-          await firstValueFrom(transport.disconnect());
-          process.exit(0);
+          // Handle Ctrl+C
+          const sigintHandler = async () => {
+            subscription.unsubscribe();
+            await firstValueFrom(transport.disconnect());
+            process.removeListener('SIGINT', sigintHandler);
+            console.log('\n  Log stream stopped.');
+            resolve();
+          };
+
+          process.on('SIGINT', sigintHandler);
         });
       } else {
         const logs = await firstValueFrom(
@@ -77,7 +84,6 @@ export const logsCommand = () => {
       }
     } catch (error) {
       console.error(`Error: ${error instanceof Error ? error.message : String(error)}`);
-      process.exit(1);
     }
   };
 };
