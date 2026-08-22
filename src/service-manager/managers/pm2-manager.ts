@@ -1,5 +1,5 @@
 import { Observable, of } from 'rxjs';
-import { map, mergeMap, catchError } from 'rxjs/operators';
+import { map, mergeMap, catchError, reduce } from 'rxjs/operators';
 
 import type { ServiceConfig, Transport } from '@/core/types';
 import { ServiceError } from '@/core/errors';
@@ -11,7 +11,7 @@ const ensurePm2Installed = (transport: Transport): Observable<void> => {
       if (result.code === 0 && result.stdout.trim()) {
         return of(void 0);
       }
-      return transport.exec('npm install -g pm2').pipe(
+      return transport.exec('sudo npm install -g pm2').pipe(
         catchError((err) => {
           throw new ServiceError(`Failed to install PM2: ${String(err)}`);
         }),
@@ -128,11 +128,19 @@ export const pm2Manager = (): ServiceManager => ({
     return transport
       .exec(`pm2 logs ${serviceName} --lines ${lines} --nostream`)
       .pipe(
+        reduce((acc, chunk) => acc + chunk, ''),
         catchError(() =>
           transport
             .exec(`cat "${serviceName}-out.log" 2>/dev/null || echo "No logs available"`)
-            .pipe(catchError(() => of('No logs available'))),
+            .pipe(
+              reduce((acc, chunk) => acc + chunk, ''),
+              catchError(() => of('No logs available')),
+            ),
         ),
       );
+  },
+
+  streamLogs: (transport: Transport, serviceName: string, lines: number = 50) => {
+    return transport.exec(`pm2 logs ${serviceName} --lines ${lines}`);
   },
 });

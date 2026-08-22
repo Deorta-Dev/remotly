@@ -1,34 +1,10 @@
-import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 import { of } from 'rxjs';
 
 import { fileExists, readFile } from '@/utils/file';
+import { parseDotenv } from '@/utils/env-loader';
 import type { SecretsProvider } from '@/secrets/types';
-
-const parseDotenv = (content: string): Record<string, string> => {
-  const result: Record<string, string> = {};
-
-  for (const line of content.split('\n')) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('#')) continue;
-
-    const eqIdx = trimmed.indexOf('=');
-    if (eqIdx === -1) continue;
-
-    const key = trimmed.slice(0, eqIdx).trim();
-    let value = trimmed.slice(eqIdx + 1).trim();
-
-    if ((value.startsWith('"') && value.endsWith('"')) ||
-        (value.startsWith("'") && value.endsWith("'"))) {
-      value = value.slice(1, -1);
-    }
-
-    result[key] = value;
-  }
-
-  return result;
-};
 
 let envCache: Record<string, string> | null = null;
 

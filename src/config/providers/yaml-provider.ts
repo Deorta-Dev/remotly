@@ -7,14 +7,17 @@ import { of } from 'rxjs';
 import type { DeployConfigFile } from '@/core/types';
 import { ConfigError } from '@/core/errors';
 import { fileExists, readFile } from '@/utils/file';
+import { loadEnv, interpolate } from '@/utils/env-loader';
 import type { ConfigProvider } from '@/config/types';
 
 const loadYamlFile = (filePath: string): DeployConfigFile => {
   if (!fileExists(filePath)) {
     throw new ConfigError(`Config file not found: ${filePath}`);
   }
+  const env = loadEnv();
   const content = readFile(filePath);
-  return yaml.load(content) as DeployConfigFile;
+  const interpolated = interpolate(content, env);
+  return yaml.load(interpolated) as DeployConfigFile;
 };
 
 const loadGlobalConfig = (configDir: string): DeployConfigFile => {

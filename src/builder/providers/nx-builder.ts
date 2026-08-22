@@ -28,9 +28,11 @@ export const nxBuilder = (): BuildProvider => ({
       if (options.configuration) {
         args.push('--configuration', options.configuration);
       }
+      /*
       if (options.target) {
         args.push('--target', options.target);
       }
+      */
       if (options.extraArgs?.length) {
         args.push(...options.extraArgs);
       }
@@ -42,14 +44,14 @@ export const nxBuilder = (): BuildProvider => ({
         shell: true,
       });
 
-      let stderr = '';
+      let combinedOutput = '';
 
-      child.stdout?.on('data', () => {
-        /* forwarding stdout is handled by the caller via options */
+      child.stdout?.on('data', (data: Buffer) => {
+        combinedOutput += data.toString();
       });
 
       child.stderr?.on('data', (data: Buffer) => {
-        stderr += data.toString();
+        combinedOutput += data.toString();
       });
 
       child.on('close', (code) => {
@@ -59,7 +61,9 @@ export const nxBuilder = (): BuildProvider => ({
           subscriber.complete();
         } else {
           subscriber.error(
-            new BuildError(`Build failed for ${appName}: ${stderr.trim() || 'Unknown error'}`),
+            new BuildError(
+              `Build failed for ${appName} (code ${code}): ${combinedOutput.trim() || 'Unknown error'}`,
+            ),
           );
         }
       });

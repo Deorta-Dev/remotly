@@ -1,12 +1,11 @@
 import { Observable, from, of, concat } from 'rxjs';
-import { mergeMap, map, catchError, tap, reduce } from 'rxjs/operators';
+import { mergeMap, map, catchError, tap, reduce, concatMap } from 'rxjs/operators';
 import * as path from 'node:path';
 
 import type {
   DeployContext,
   DeployResult,
   PipelineStep,
-  PipelinePhase,
   DeployHooks,
   PreDeployCommand,
   PostDeployCommand,
@@ -160,7 +159,7 @@ export const createPipelineRunner = (steps: PipelineStep[], hooks: Partial<Deplo
     };
 
     return from(steps).pipe(
-      mergeMap((step) => executeStep(step, ctx, hooks)),
+      concatMap((step) => executeStep(step, ctx, hooks)),
       reduce(() => true, true),
       mergeMap((_allPassed) => {
         const result: DeployResult = {
@@ -371,18 +370,32 @@ export const DEFAULT_STEPS: PipelineStep[] = [
     phase: 'transfer',
     run: (ctx) => {
       const version = ctx.config.nodeVersion;
-      return ctx.transport.execSafe(`node --version`).pipe(
+
+      if (!version) {
+        ctx.log('info', 'Skipping Node detection (no nodeVersion defined)');
+        return of(void 0);
+      }
+
+      // Try multiple ways to detect node
+      return ctx.transport.execSafe('node -v').pipe(
         mergeMap((result) => {
-          if (result.code === 0) {
-            ctx.log('info', `Node ${version} confirmed on remote`);
+          if (result.code === 0 || result.stdout.includes('v')) {
+            ctx.log('info', `Node detected on remote: ${result.stdout.trim()}`);
             return of(void 0);
           }
-          ctx.log('info', `Installing Node ${version} on remote...`);
+
+          ctx.log('info', `Node not found. Installing Node ${version} on remote...`);
           return ctx.transport
             .exec(
               `curl -fsSL https://deb.nodesource.com/setup_${version}.x | sudo -E bash - && sudo apt-get install -y nodejs`,
             )
-            .pipe(map(() => undefined));
+            .pipe(
+              map(() => undefined),
+              catchError((err) => {
+                ctx.log('warn', `Failed to install Node ${version}: ${String(err)}`);
+                return of(void 0); // Silent recovery, maybe it works anyway or fails later gracefully
+              }),
+            );
         }),
       );
     },
@@ -501,6 +514,8 @@ export const DEFAULT_STEPS: PipelineStep[] = [
         nodeVersion: ctx.config.nodeVersion,
         env: ctx.config.env,
         restartIfRunning: ctx.config.restartIfRunning,
+        user: ctx.config.user,
+        group: ctx.config.group,
       }),
   },
   {

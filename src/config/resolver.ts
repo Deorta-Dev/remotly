@@ -21,6 +21,8 @@ const DEFAULTS: Partial<DeployConfig> = {
   packageJsonSource: 'root',
   npmInstallArgs: ['--omit=dev'],
   restartIfRunning: true,
+  user: 'ubuntu',
+  group: 'ubuntu',
   outDir: 'dist',
   serviceManager: 'systemd',
   versioning: {

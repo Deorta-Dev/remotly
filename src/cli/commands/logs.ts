@@ -11,9 +11,13 @@ import { sshTransport } from '@/transport';
 import { ConfigError } from '@/core/errors';
 
 export const logsCommand = () => {
-  return async (appName: string, options: { config?: string; lines?: string }): Promise<void> => {
+  return async (
+    appName: string,
+    options: { config?: string; lines?: string; follow?: boolean },
+  ): Promise<void> => {
     const configDir = options.config ?? './.remotly-config';
     const lineCount = parseInt(options.lines ?? '50', 10) || 50;
+    const follow = !!options.follow;
 
     const configFile = await firstValueFrom(loadConfig(configDir));
     const apps = await firstValueFrom(scanApps(process.cwd(), { appName }));
@@ -36,13 +40,41 @@ export const logsCommand = () => {
     try {
       await firstValueFrom(transport.connect(resolvedConfig.transport));
       const manager = resolvedConfig.serviceManager === 'pm2' ? pm2 : systemd;
-      const logs = await firstValueFrom(manager.getLogs(transport, resolvedConfig.serviceName, lineCount));
-      console.log(`\n  ${resolvedConfig.serviceName} (${resolvedConfig.serviceManager}):\n`);
-      logs.split('\n').forEach((line: string) => {
-        if (line.trim()) console.log(`  ${line}`);
-      });
-      console.log();
-      await firstValueFrom(transport.disconnect());
+
+      console.log(
+        `\n  Showing logs for ${resolvedConfig.serviceName} (${resolvedConfig.serviceManager})${follow ? ' (streaming)' : ''}:\n`,
+      );
+
+      if (follow) {
+        manager.streamLogs(transport, resolvedConfig.serviceName, lineCount).subscribe({
+          next: (chunk) => {
+            process.stdout.write(chunk);
+          },
+          error: (error) => {
+            console.error(`\nStream error: ${error.message}`);
+            process.exit(1);
+          },
+          complete: () => {
+            console.log('\nStream closed.');
+            process.exit(0);
+          },
+        });
+
+        // Handle Ctrl+C
+        process.on('SIGINT', async () => {
+          await firstValueFrom(transport.disconnect());
+          process.exit(0);
+        });
+      } else {
+        const logs = await firstValueFrom(
+          manager.getLogs(transport, resolvedConfig.serviceName, lineCount),
+        );
+        logs.split('\n').forEach((line: string) => {
+          if (line.trim()) console.log(`  ${line}`);
+        });
+        console.log();
+        await firstValueFrom(transport.disconnect());
+      }
     } catch (error) {
       console.error(`Error: ${error instanceof Error ? error.message : String(error)}`);
       process.exit(1);

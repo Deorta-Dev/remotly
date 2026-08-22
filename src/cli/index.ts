@@ -155,6 +155,7 @@ const main = (): void => {
     .argument('<appName>', 'Application name')
     .option('-c, --config <dir>', 'Config directory', './.remotly-config')
     .option('-n, --lines <number>', 'Number of log lines', '50')
+    .option('-f, --follow', 'Follow log output')
     .action(logsCommand());
 
   program

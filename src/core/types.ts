@@ -99,6 +99,7 @@ export interface ServiceManager {
   enableService: (transport: Transport, serviceName: string) => Observable<void>;
   isActive: (transport: Transport, serviceName: string) => Observable<boolean>;
   getLogs: (transport: Transport, serviceName: string, lines?: number) => Observable<string>;
+  streamLogs: (transport: Transport, serviceName: string, lines?: number) => Observable<string>;
 }
 
 export interface SecretsProvider {
@@ -182,6 +183,8 @@ export interface DeployConfig {
   restartIfRunning: boolean;
   outDir: string;
   serviceManager: ServiceManagerType;
+  user?: string;
+  group?: string;
   versioning: VersioningConfig;
   extraFiles: ExtraFileConfig[];
   preDeploy?: PreDeployCommand[];

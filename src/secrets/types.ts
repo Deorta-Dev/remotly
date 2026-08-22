@@ -1,6 +1,1 @@
-import type { Observable } from 'rxjs';
-
-export interface SecretsProvider {
-  readonly name: string;
-  resolve: (template: string) => Observable<string | null>;
-}
+export type { SecretsProvider } from '@/core/types';

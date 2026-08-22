@@ -1,5 +1,3 @@
-import * as path from 'node:path';
-
 import { Observable } from 'rxjs';
 import { NodeSSH } from 'node-ssh';
 
@@ -13,8 +11,9 @@ const createSshConfig = (config: SshTransportConfig) => {
     host: config.host,
     port: config.port,
     username: config.username,
-    readyTimeout: config.readyTimeout ?? 10000,
-    keepaliveInterval: config.keepaliveInterval ?? 10000,
+    readyTimeout: config.readyTimeout ?? 60000, // Increased from 10s to 60s
+    keepaliveInterval: config.keepaliveInterval ?? 5000, // More aggressive: from 10s to 5s
+    keepaliveCountMax: 10, // Added to be more resilient
   };
 
   if (config.privateKeyPath) {
@@ -48,7 +47,11 @@ export const sshTransport = (): Transport => {
         });
       }
 
-      return new Observable<void>((subscriber) => {
+      const maxRetries = 3;
+      let attempt = 0;
+
+      const tryConnect = (subscriber: any) => {
+        attempt++;
         client = new NodeSSH();
         const sshConfig = createSshConfig(config);
 
@@ -59,11 +62,20 @@ export const sshTransport = (): Transport => {
             subscriber.complete();
           })
           .catch((error: Error) => {
-            client = null;
-            subscriber.error(
-              new ConnectionError(`SSH connection failed: ${error.message}`),
-            );
+            if (attempt < maxRetries) {
+              const delay = attempt * 2000;
+              setTimeout(() => tryConnect(subscriber), delay);
+            } else {
+              client = null;
+              subscriber.error(
+                new ConnectionError(`SSH connection failed after ${maxRetries} attempts: ${error.message}`),
+              );
+            }
           });
+      };
+
+      return new Observable<void>((subscriber) => {
+        tryConnect(subscriber);
       });
     },
 
@@ -80,30 +92,57 @@ export const sshTransport = (): Transport => {
 
     exec: (command: string, opts?: ExecOptions) => {
       const ssh = getClient();
-      return new Observable<string>((subscriber) => {
+      const maxRetries = 2;
+      let attempt = 0;
+
+      const runExec = (subscriber: any) => {
+        attempt++;
         ssh
           .execCommand(command, {
             cwd: opts?.cwd,
             onStdout: (chunk: Buffer) => {
-              if (opts?.onStdout) opts.onStdout(chunk.toString());
+              const str = chunk.toString();
+              if (opts?.onStdout) opts.onStdout(str);
+              subscriber.next(str);
             },
             onStderr: (chunk: Buffer) => {
-              if (opts?.onStderr) opts.onStderr(chunk.toString());
+              const str = chunk.toString();
+              if (opts?.onStderr) opts.onStderr(str);
+              subscriber.next(str);
             },
           })
           .then((result) => {
-            subscriber.next(result.stdout ?? '');
-            subscriber.complete();
+            if (result.code !== 0 && result.code !== null) {
+              subscriber.error(
+                new TransportError(
+                  `Command failed with code ${result.code}: ${result.stderr}`,
+                ),
+              );
+            } else {
+              subscriber.complete();
+            }
           })
           .catch((error: Error) => {
-            subscriber.error(new TransportError(`SSH exec failed: ${error.message}`));
+            if (attempt <= maxRetries && error.message.includes('SSH exec failed')) {
+              runExec(subscriber);
+            } else {
+              subscriber.error(new TransportError(`SSH exec failed: ${error.message}`));
+            }
           });
+      };
+
+      return new Observable<string>((subscriber) => {
+        runExec(subscriber);
       });
     },
 
     execSafe: (command: string, opts?: ExecOptions) => {
       const ssh = getClient();
-      return new Observable<ExecResult>((subscriber) => {
+      const maxRetries = 2;
+      let attempt = 0;
+
+      const runExecSafe = (subscriber: any) => {
+        attempt++;
         ssh
           .execCommand(command, {
             cwd: opts?.cwd,
@@ -117,13 +156,21 @@ export const sshTransport = (): Transport => {
             subscriber.complete();
           })
           .catch((error: Error) => {
-            subscriber.next({
-              code: -1,
-              stdout: '',
-              stderr: error.message,
-            });
-            subscriber.complete();
+            if (attempt <= maxRetries && error.message.includes('SSH exec failed')) {
+              runExecSafe(subscriber);
+            } else {
+              subscriber.next({
+                code: -1,
+                stdout: '',
+                stderr: error.message,
+              });
+              subscriber.complete();
+            }
           });
+      };
+
+      return new Observable<ExecResult>((subscriber) => {
+        runExecSafe(subscriber);
       });
     },
 
